@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finanças Pessoais - Dashboard</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Tela de Login Fictício -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-logo">◎</span>
+        <span class="brand-name">Your Finance</span>
+      </div>
+      <h1>Entrar</h1>
+      <p class="auth-subtitle">Apenas simulação de login no front-end.</p>
+      <form id="loginForm" class="auth-form">
+        <div class="form-group">
+          <label for="loginEmail">E-mail</label>
+          <input type="email" id="loginEmail" placeholder="voce@exemplo.com" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Senha</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn primary full">Acessar painel</button>
+        <p class="auth-note">Nenhum dado real é enviado. Tudo fica no seu navegador.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Layout principal -->
+  <div class="app" id="appRoot">
+    <!-- Sidebar / Navegação -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-logo">◎</span>
+          <span class="brand-text">
+            <span class="brand-name">Your Finance</span>
+            <span class="brand-subtitle">Personal Finance</span>
+          </span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="dashboard">
+          <span class="nav-icon">▢</span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-section="transactions">
+          <span class="nav-icon">≡</span>
+          <span class="nav-label">Transações</span>
+        </button>
+        <button class="nav-item" data-section="goals">
+          <span class="nav-icon">⬛</span>
+          <span class="nav-label">Metas</span>
+        </button>
+        <button class="nav-item" data-section="planning">
+          <span class="nav-icon">☰</span>
+          <span class="nav-label">Planejamento</span>
+        </button>
+        <button class="nav-item" data-section="reports">
+          <span class="nav-icon">▤</span>
+          <span class="nav-label">Relatórios</span>
+        </button>
+        <button class="nav-item" data-section="settings">
+          <span class="nav-icon">⚙</span>
+          <span class="nav-label">Configurações</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="logoutBtn" class="btn ghost small full">Sair</button>
+      </div>
+    </aside>
+
+    <!-- Conteúdo principal -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="icon-button only-mobile" aria-label="Abrir menu">
+            <span class="icon-lines"></span>
+          </button>
+          <div class="topbar-title">
+            <h1>Visão geral</h1>
+            <span id="currentPeriodLabel" class="topbar-subtitle"></span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button id="themeToggle" class="icon-button" aria-label="Alternar tema">
+            <span class="theme-icon">◐</span>
+          </button>
+          <div class="user-pill">
+            <span class="user-avatar">MF</span>
+            <span id="userEmailLabel" class="user-email">usuario@exemplo.com</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Seção: Dashboard -->
+        <section class="section active" id="section-dashboard">
+          <div class="cards-grid">
+            <div class="card metric-card">
+              <div class="card-header">
+                <span class="card-title">Saldo atual</span>
+                <span class="card-badge">contas</span>
+              </div>
+              <div class="metric-value" id="metricBalance">R$ 0,00</div>
+              <div class="metric-detail" id="metricBalanceDetail"></div>
+            </div>
+
+            <div class="card metric-card">
+              <div class="card-header">
+                <span class="card-title">Receitas</span>
+                <span class="card-badge">mês atual</span>
+              </div>
+              <div class="metric-value" id="metricIncome">R$ 0,00</div>
+              <div class="metric-detail" id="metricIncomeCount"></div>
+            </div>
+
+            <div class="card metric-card">
+              <div class="card-header">
+                <span class="card-title">Despesas</span>
+                <span class="card-badge">mês atual</span>
+              </div>
+              <div class="metric-value" id="metricExpense">R$ 0,00</div>
+              <div class="metric-detail" id="metricExpenseCount"></div>
+            </div>
+
+            <div class="card metric-card">
+              <div class="card-header">
+                <span class="card-title">Resumo do mês</span>
+                <span class="card-badge">fluxo</span>
+              </div>
+              <div class="metric-summary" id="metricSummary"></div>
+              <div class="metric-detail" id="metricSummaryDetail"></div>
+            </div>
+          </div>
+
+          <div class="layout-split">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Fluxo mensal</span>
+                <span class="card-caption">Receitas x Despesas</span>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="flowChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Metas em andamento</span>
+              </div>
+              <div id="dashboardGoalsList" class="goal-list compact"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Seção: Transações -->
+        <section class="section" id="section-transactions">
+          <div class="section-header">
+            <div>
+              <h2>Transações</h2>
+              <p>Cadastre receitas e despesas, filtre e acompanhe seu fluxo financeiro.</p>
+            </div>
+            <button id="newTransactionBtn" class="btn primary">Nova transação</button>
+          </div>
+
+          <div class="card filters-card">
+            <div class="filters-row">
+              <div class="form-group">
+                <label for="filterType">Tipo</label>
+                <select id="filterType">
+                  <option value="all">Todos</option>
+                  <option value="income">Receitas</option>
+                  <option value="expense">Despesas</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="filterCategory">Categoria</label>
+                <select id="filterCategory">
+                  <option value="all">Todas</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Período</label>
+                <div class="date-range">
+                  <input type="date" id="filterStartDate" />
+                  <span class="date-range-sep">—</span>
+                  <input type="date" id="filterEndDate" />
+                </div>
+              </div>
+              <div class="filters-actions">
+                <button id="applyFiltersBtn" class="btn ghost small">Aplicar</button>
+                <button id="clearFiltersBtn" class="btn ghost small">Limpar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tipo</th>
+                    <th>Valor</th>
+                    <th>Categoria</th>
+                    <th>Data</th>
+                    <th>Descrição</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="transactionsTableBody">
+                  <!-- Linhas injetadas via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Seção: Metas -->
+        <section class="section" id="section-goals">
+          <div class="section-header">
+            <div>
+              <h2>Metas financeiras</h2>
+              <p>Defina objetivos, prazos e acompanhe o progresso automaticamente.</p>
+            </div>
+            <button id="newGoalBtn" class="btn primary">Nova meta</button>
+          </div>
+
+          <div class="card">
+            <div id="goalsList" class="goal-list"></div>
+          </div>
+        </section>
+
+        <!-- Seção: Planejamento -->
+        <section class="section" id="section-planning">
+          <div class="section-header">
+            <div>
+              <h2>Planejamento mensal</h2>
+              <p>Defina um orçamento mensal e acompanhe o realizado.</p>
+            </div>
+          </div>
+
+          <div class="card planning-card">
+            <div class="planning-row">
+              <div class="form-group">
+                <label for="planningMonth">Mês</label>
+                <input type="month" id="planningMonth" />
+              </div>
+              <div class="form-group">
+                <label for="planningBudget">Orçamento (R$)</label>
+                <input type="number" step="0.01" id="planningBudget" placeholder="0,00" />
+              </div>
+              <button id="savePlanningBtn" class="btn primary">Salvar planejamento</button>
+            </div>
+
+            <div class="planning-status" id="planningStatus"></div>
+          </div>
+        </section>
+
+        <!-- Seção: Relatórios -->
+        <section class="section" id="section-reports">
+          <div class="section-header">
+            <div>
+              <h2>Relatórios</h2>
+              <p>Resumo mensal e anual das suas finanças.</p>
+            </div>
+            <div class="section-actions">
+              <button id="exportJsonBtn" class="btn secondary">Exportar JSON</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="subsection-title">Relatório mensal</h3>
+            <div id="monthlyReport" class="report-list"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="subsection-title">Relatório anual</h3>
+            <div id="yearlyReport" class="report-list"></div>
+          </div>
+        </section>
+
+        <!-- Seção: Configurações / Backup -->
+        <section class="section" id="section-settings">
+          <div class="section-header">
+            <div>
+              <h2>Configurações &amp; Dados</h2>
+              <p>Backup, restauração, categorias e ações avançadas.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="subsection-title">Categorias personalizadas</h3>
+            <form id="categoryForm" class="inline-form">
+              <div class="form-group">
+                <label for="categoryName">Nome</label>
+                <input type="text" id="categoryName" placeholder="Ex: Alimentação" required />
+              </div>
+              <div class="form-group">
+                <label for="categoryIcon">Ícone</label>
+                <input type="text" id="categoryIcon" maxlength="2" placeholder="Ex: ◎" />
+              </div>
+              <button type="submit" class="btn primary">Adicionar</button>
+            </form>
+            <div id="categoriesList" class="chip-list"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="subsection-title">Backup &amp; restauração</h3>
+            <div class="backup-grid">
+              <div>
+                <p>Faça download de um arquivo JSON com todos os seus dados.</p>
+                <button id="backupBtn" class="btn secondary">Gerar backup</button>
+              </div>
+              <div>
+                <p>Restaure dados a partir de um arquivo JSON previamente salvo.</p>
+                <label class="file-input-label">
+                  <input type="file" id="restoreFileInput" accept="application/json" />
+                  <span>Selecionar arquivo JSON</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card danger-card">
+            <h3 class="subsection-title">Ações irreversíveis</h3>
+            <p>Ao limpar todos os dados, suas transações, metas, planejamento e categorias serão removidos deste navegador.</p>
+            <button id="clearAllBtn" class="btn danger">Limpar todos os dados</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal de transação -->
+  <div class="modal" id="transactionModal">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="transactionModalTitle">Nova transação</h2>
+        <button class="icon-button" data-close-modal aria-label="Fechar">✕</button>
+      </div>
+      <form id="transactionForm" class="modal-body">
+        <input type="hidden" id="transactionId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="transactionType">Tipo</label>
+            <select id="transactionType" required>
+              <option value="income">Receita</option>
+              <option value="expense">Despesa</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="transactionAmount">Valor</label>
+            <input type="number" step="0.01" id="transactionAmount" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="transactionCategory">Categoria</label>
+            <select id="transactionCategory" required></select>
+          </div>
+          <div class="form-group">
+            <label for="transactionDate">Data</label>
+            <input type="date" id="transactionDate" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="transactionDescription">Descrição</label>
+          <input type="text" id="transactionDescription" placeholder="Opcional" />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn ghost" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Meta -->
+  <div class="modal" id="goalModal">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="goalModalTitle">Nova meta</h2>
+        <button class="icon-button" data-close-modal aria-label="Fechar">✕</button>
+      </div>
+      <form id="goalForm" class="modal-body">
+        <input type="hidden" id="goalId" />
+        <div class="form-group">
+          <label for="goalName">Nome da meta</label>
+          <input type="text" id="goalName" required placeholder="Ex: Reserva de emergência" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="goalTarget">Valor alvo (R$)</label>
+            <input type="number" step="0.01" id="goalTarget" required />
+          </div>
+          <div class="form-group">
+            <label for="goalDeadline">Prazo</label>
+            <input type="date" id="goalDeadline" required />
+          </div>
+        </div>
+        <p class="modal-note">
+          O progresso é calculado automaticamente em relação ao saldo acumulado atual.
+        </p>
+        <div class="modal-footer">
+          <button type="button" class="btn ghost" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn primary">Salvar meta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="script.js"></script>
+</body>
+</html>
